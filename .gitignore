@@ -33,6 +33,6 @@ Desktop.ini
 instructions/
 
 # ignore model sim files
-ALU/work/
+work/
 wave.do
 vsim.wlf
