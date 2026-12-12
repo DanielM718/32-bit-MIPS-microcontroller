@@ -51,9 +51,9 @@ begin:
                 end
                 6'h27: begin // nor
                 end
-                6'h00: begin // shift maybe logical left
+                6'h00: begin // shift logical left
                 end
-                6'h02: begin // shift maybe logical right
+                6'h02: begin // shift logical right
                 end
             endcase
 
