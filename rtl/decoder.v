@@ -1,8 +1,4 @@
 module decoder (
-    // clock reset
-    input wire clk,
-    input wire rst_n,
-
     // full instruction
     input wire [31:0] op,
 
@@ -29,14 +25,7 @@ module decoder (
 assign wire opcode [5:0] = op[31:30];
 assign wire funct [5:0] = op[5:0];
 
-always @(posedge clk)
-begin
-if (rst_n)
-begin:
-    pass
-end
-else
-begin:
+always @(*)
     case (opcode)
         // r-type instructions
         6'h00: begin
