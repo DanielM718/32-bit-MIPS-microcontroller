@@ -32,7 +32,24 @@ Desktop.ini
 # ignore project instructions
 instructions/
 
-# ignore model sim files
+# ignore do files
+*.do
+
+# ModelSim generated files
 work/
-wave.do
-vsim.wlf
+decoder_work/
+modelsim.ini
+transcript
+*.wlf
+*.vcd
+*.ucdb
+*.vstf
+*.mpf
+*.cr.mti
+*.mti
+*.log
+vsim.dbg
+
+# ModelSim temporary files
+*.bak
+*.tmp

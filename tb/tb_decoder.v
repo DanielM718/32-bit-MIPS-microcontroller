@@ -19,13 +19,13 @@ assign op = instruction[address];
 assign expected = memory[address];
 
 assign result = {RegDst, RegWrite, ExtOp, ALUSrc, 
-    MemWrite, MemRead, MemtoReg, 
+    MemRead, MemWrite, MemtoReg, 
     Beq, Bne, J, ALUCtrl
 };
 
 initial begin
-    $readmemh("instruction.txt", instruction);
-    $readmemh("expected.txt", memory);
+    $readmemh("tb/test_decoder/instruction.txt", instruction);
+    $readmemh("tb/test_decoder/expected.txt", memory);
 
     clk = 0;
     address = 0;
