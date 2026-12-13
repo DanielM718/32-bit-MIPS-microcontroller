@@ -1,0 +1,17 @@
+00000000 // reset 
+00000000 // increment 
+00000000 // increment
+00000000 // increment
+00000004 // BEQ taken 
+00000004 // BEQ not taken 
+00000005 // BNE taken 
+00000005 // BNE not taken
+FFFFFFFB // backward branch 
+00000000 // J 
+00000000 // JAL 
+00000000 // JR 
+00000000 // STLL 
+00000000 // STLL 
+00000000 // STLL 
+00000000 // release stall 
+00000000 // reset 

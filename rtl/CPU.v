@@ -13,6 +13,11 @@ wire z;
 /************Declare other local variables here**********/
 /************ Instruction Fetch Wires **********/
 
+wire [31:0] instruction; // instruction fetched from instruction memory
+
+wire stall; // stall signal from counter to control the PC update
+wire redirect; // redirect signal from counter to control the PC update
+
 
 
 
@@ -34,6 +39,7 @@ wire MemtoReg;
 wire Beq;
 wire Bne;
 wire J;
+wire Jr; // indicates if the instruction is a jump register instruction
 
 wire [3:0] ALUCtrl;
 
@@ -55,6 +61,7 @@ reg ID_EX_MemtoReg;
 reg ID_EX_Beq;
 reg ID_EX_Bne;
 reg ID_EX_J;
+reg ID_EX_Jr; // indicates if the instruction is a jump register instruction
 
 reg [3:0] ID_EX_alu_ctrl;
 reg [4:0] ID_EX_shamt;
@@ -92,7 +99,40 @@ reg MEM_WB_regWrite;
 
 /************ Instruction Fetch **********/
 
+inst_mem instruction_memory (
+  .addr(PC),
+  .clk(clk),
+  .rst(~rst_n),
+  .instruction(instruction)
+  
+);
 
+assign Stall = (instruction[31:26] == 6'h06);
+
+assign redirect = ID_EX_J | (ID_EX_Beq & z) | (ID_EX_Bne & ~z); // if a jump instruction is active or a branch is taken, redirect the PC to the target address
+
+counter pc_counter (
+  .clk(clk),
+  .rst_n(rst_n),
+
+  .Beq(ID_EX_Beq),
+  .Bne(ID_EX_Bne),
+
+  .z(z),
+
+  .branch_pc(ID_EX_PC),
+  .branch_offset(extended_imm),
+
+  .J(ID_EX_J),
+  .Jr(ID_EX_Jr),
+
+  .jump_imm(ID_EX_imm26),
+  .jump_reg(bus_a),
+
+  .Stall(Stall),
+
+  .current_pc(PC)
+);
 
 /************ Instruction Fetch / Instruction Decode Registers **********/
 
@@ -122,9 +162,12 @@ decoder decoder (
   .Beq(Beq),
   .Bne(Bne),
   .J(J),
+  .Jr(Jr), // indicates if the instruction is a jump register instruction
 
   .ALUCtrl(ALUCtrl)
 );
+
+assign Jr = (IF_ID_instruction[31:26] == 6'h00) && (IF_ID_instruction[5:0] == 6'h08); // check if the instruction is a jump register instruction
 
 Register register (
   .clk(clk),
@@ -158,6 +201,7 @@ always @(posedge clk or negedge rst_n) begin
     ID_EX_Beq <= 1'b0;
     ID_EX_Bne <= 1'b0;
     ID_EX_J <= 1'b0;
+    ID_EX_Jr <= 1'b0; // reset the jump register instruction flag
 
     ID_EX_alu_ctrl <= 4'b0;
     ID_EX_shamt <= 5'b0;
@@ -184,6 +228,7 @@ always @(posedge clk or negedge rst_n) begin
     ID_EX_Beq <= Beq;
     ID_EX_Bne <= Bne;
     ID_EX_J <= J;
+    ID_EX_Jr <= Jr; // set the jump register instruction flag
 
     ID_EX_alu_ctrl <= ALUCtrl;
     ID_EX_shamt <= IF_ID_instruction[10:6];

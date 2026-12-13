@@ -1,0 +1,17 @@
+00 // reset 
+40 // increment 
+40 // increment
+40 // increment
+68 // BEQ taken 
+60 // BEQ not taken 
+50 // BNE taken 
+58 // BNE not taken
+68 // backward branch 
+44 // J 
+44 // JAL 
+46 // JR 
+41 // STLL 
+41 // STLL 
+41 // STLL 
+40 // release stall 
+00 // reset 
