@@ -2,11 +2,11 @@
 00000000 // increment
 00000000 // increment
 00000000 // increment
-00000003 // BEQ taken 
-00000003 // BEQ not taken
-00000009 // BNE taken 
-00000009 // BNE not taken 
-00000010 // backward branch 
+0000000C // BEQ taken 
+0000000C // BEQ not taken
+00000024 // BNE taken 
+00000024 // BNE not taken 
+00000040 // backward branch 
 00000000 // J 
 00000000 // JAL 
 00000000 // JR 
