@@ -15,7 +15,8 @@ wire z;
 
 
 
-/************ Instruction Fetch Reg **********/
+
+/************ Instruction Fetch Registers **********/
 reg [31:0] IF_ID_PC;
 reg [31:0] IF_ID_instruction;
 /************ Instruction Decode Wires **********/
@@ -64,9 +65,18 @@ reg [25:0] ID_EX_imm26;
 
 reg [4:0] ID_EX_RW;
 
+/************ Execute Wires **********/
+wire [31:0] extended_imm;
+
+/************ Execute Register **********/
+
 
 /************ Memory Access Wires **********/
 wire [31:0] data_out;
+wire [31:0] bus_w;
+
+/************ Memory Access Registers **********/
+reg [31:0] MEM_WB_bus_w;
 
 
 /************ Fetch Instruction **********/
@@ -184,6 +194,10 @@ ALU alu (
 .zout(z)
 );
 
+assign extended_imm = ID_EX_ExtOp ?
+    {16'b0, ID_EX_imm16} :
+    {{16{ID_EX_imm16[15]}}, ID_EX_imm16};
+
 /************ Memory Access **********/
 
 DataMemory data_memory (
@@ -194,6 +208,9 @@ DataMemory data_memory (
   .mem_write(),
   .data_out(data_out)
 );
+
+assign bus_w = ID_EX_MemtoReg ? data_out : ;
+
 
 /************* Instantiate other submodules here ************/
 
