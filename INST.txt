@@ -1,0 +1,51 @@
+20010007 // 00 ADDI r1, r0, 7
+20020003 // 01 ADDI r2, r0, 3
+00222024 // 02 AND r4, r1, r2 (reads reset values before writeback)
+10000003 // 03 BEQ r0, r0, 3 (taken to 07 at PC 0x1C)
+00000000 // 04 NOP (BEQ padding, encoded as SLL r0, r0, 0)
+00000000 // 05 NOP (BEQ padding, encoded as SLL r0, r0, 0)
+18000002 // 06 STLL (skipped by BEQ)
+C0080009 // 07 LW r8, 9(r0) (uninitialized memory, replaced at 17)
+00222020 // 08 ADD r4, r1, r2 (both operands have written back)
+00222824 // 09 AND r5, r1, r2
+00223022 // 10 SUB r6, r1, r2
+00223827 // 11 NOR r7, r1, r2
+00024900 // 12 SLL r9, r2, 4
+00025042 // 13 SRL r10, r2, 1
+202BFFFB // 14 ADDI r11, r1, -5
+30ECFFFF // 15 ANDI r12, r7, 0xFFFF (reads r7 after writeback)
+AC010009 // 16 SW r1, 9(r0) (writes data-memory word 9)
+C0080009 // 17 LW r8, 9(r0) (reads word 9 after the store)
+200F0088 // 18 ADDI r15, r0, 0x88 (STLL byte address)
+10220003 // 19 BEQ r1, r2, 3 (untaken, target would be 23 at PC 0x5C)
+FC000000 // 20 NOP (BEQ padding)
+FC000000 // 21 NOP (BEQ padding)
+20100011 // 22 ADDI r16, r0, 17 (untaken BEQ marker)
+14210003 // 23 BNE r1, r1, 3 (untaken, target would be 27 at PC 0x6C)
+FC000000 // 24 NOP (BNE padding)
+FC000000 // 25 NOP (BNE padding)
+20110022 // 26 ADDI r17, r0, 34 (untaken BNE marker)
+14220003 // 27 BNE r1, r2, 3 (taken to 31 at PC 0x7C)
+FC000000 // 28 NOP (BNE padding)
+FC000000 // 29 NOP (BNE padding)
+20120033 // 30 ADDI r18, r0, 51 (skipped by BNE)
+08000025 // 31 J 0x94 (jump to 37)
+FC000000 // 32 NOP (J padding)
+FC000000 // 33 NOP (J padding)
+18000000 // 34 STLL (final halt target at PC 0x88)
+FC000000 // 35 NOP
+FC000000 // 36 NOP
+0C00002B // 37 JAL 0xAC (jump to 43 and save PC + 4 = 0x98 in r31)
+FC000000 // 38 NOP (JAL padding and return target at PC 0x98)
+FC000000 // 39 NOP (JAL padding)
+08000030 // 40 J 0xC0 (after return, jump to 48)
+FC000000 // 41 NOP (J padding)
+FC000000 // 42 NOP (J padding)
+C0160009 // 43 LW r22, 9(r0) (fills the slot before r31 can be read)
+03E0A820 // 44 ADD r21, r31, r0 (copies the JAL link after writeback)
+03E00008 // 45 JR r31 (return to 38 at PC 0x98)
+FC000000 // 46 NOP (JR padding)
+FC000000 // 47 NOP (JR padding)
+01E00008 // 48 JR r15 (jump to STLL at 34, PC 0x88)
+FC000000 // 49 NOP (JR padding)
+FC000000 // 50 NOP (JR padding)

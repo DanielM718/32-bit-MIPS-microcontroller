@@ -100,14 +100,14 @@ reg MEM_WB_regWrite;
 /************ Instruction Fetch **********/
 
 inst_mem instruction_memory (
-  .addr(PC),
+  .addr(PC >> 2), // since memory is word addressed, we need to shift right by 2
   .clk(clk),
   .rst(~rst_n),
   .instruction(instruction)
   
 );
 
-assign Stall = (instruction[31:26] == 6'h06);
+assign stall = (instruction[31:26] == 6'h06);
 
 assign redirect = ID_EX_J | (ID_EX_Beq & z) | (ID_EX_Bne & ~z); // if a jump instruction is active or a branch is taken, redirect the PC to the target address
 
@@ -127,9 +127,9 @@ counter pc_counter (
   .Jr(ID_EX_Jr),
 
   .jump_imm(ID_EX_imm26),
-  .jump_reg(bus_a),
+  .jump_reg(ID_EX_bus_a),
 
-  .Stall(Stall),
+  .Stall(stall),
 
   .current_pc(PC)
 );
@@ -139,10 +139,11 @@ counter pc_counter (
 always @(posedge clk or negedge rst_n) begin
   if(!rst_n) begin
     IF_ID_PC <= 32'b0;
-    IF_ID_instruction <= 32'b0;
+    IF_ID_instruction <= 32'hFC000000; // NOP instruction
   end
   else begin
-
+    IF_ID_PC <= PC;
+    IF_ID_instruction <= stall ? 32'hFC000000 : instruction;
   end
 end
 /************ Instruction Decode **********/
@@ -162,7 +163,6 @@ decoder decoder (
   .Beq(Beq),
   .Bne(Bne),
   .J(J),
-  .Jr(Jr), // indicates if the instruction is a jump register instruction
 
   .ALUCtrl(ALUCtrl)
 );
@@ -183,7 +183,9 @@ Register register (
 );
 
 // if regDst = 1, then write addresss comes from rd (r type instruction), if 0 then it comes from rt
-assign write_addr = RegDst ? IF_ID_instruction[15:11] : IF_ID_instruction[20:16];
+assign write_addr = (J & RegWrite) ? 5'd31 : RegDst ? IF_ID_instruction[15:11] : IF_ID_instruction[20:16];
+
+//assign write_addr = RegDst ? IF_ID_instruction[15:11] : IF_ID_instruction[20:16];
 
 /************ Instruction Decode / Execute Registers **********/
 always @(posedge clk or negedge rst_n) begin
@@ -281,7 +283,8 @@ always @(posedge clk or negedge rst_n) begin
   else begin    
     EX_MEM_RegWrite <= ID_EX_RegWrite;
 
-    EX_MEM_alu_result <= alu_result;
+    //EX_MEM_alu_result <= alu_result;
+    EX_MEM_alu_result <= (ID_EX_J & ID_EX_RegWrite) ? (ID_EX_PC + 32'd4) : alu_result; 
 
     EX_MEM_MemWrite <= ID_EX_MemWrite;
     EX_MEM_MemRead <= ID_EX_MemRead;
