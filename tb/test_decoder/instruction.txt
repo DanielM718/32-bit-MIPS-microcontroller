@@ -1,0 +1,47 @@
+20010007 // 00 ADDI r1, r0, 7
+20020003 // 01 ADDI r2, r0, 3
+00222024 // 02 AND r4, r1, r2 (data hazard)
+10000003 // 03 BEQ r0, r0, 3 (taken to 07)
+00000000 // 04 NOP
+00000000 // 05 NOP
+18000002 // 06 STLL: skipped by BEQ
+C0080009 // 07 LW r8, 9(r0) (uninitialized memory)
+00222020 // 08 ADD r4, r1, r2
+00222824 // 09 AND r5, r1, r2
+00223022 // 10 SUB r6, r1, r2
+00223827 // 11 NOR r7, r1, r2
+00024900 // 12 SLL r9, r2, 4
+00025042 // 13 SRL r10, r2, 1
+202BFFFB // 14 ADDI r11, r1, -5
+30ECFFFF // 15 ANDI r12, r7, 0xFFFF
+AC010009 // 16 SW r1, 9(r0)
+C0080009 // 17 LW r8, 9(r0)
+200F0088 // 18 ADDI r15, r0, 0x88 (STLL byte address)
+10220003 // 19 BEQ r1, r2, 3 (not taken)
+FC000000 // 20 NOP
+FC000000 // 21 NOP
+20100011 // 22 ADDI r16, r0, 17
+14210003 // 23 BNE r1, r1, 3 (not taken)
+FC000000 // 24 NOP
+FC000000 // 25 NOP
+20110022 // 26 ADDI r17, r0, 34
+14220003 // 27 BNE r1, r2, 3 (taken to 31)
+FC000000 // 28 NOP
+FC000000 // 29 NOP
+20120033 // 30 ADDI r18, r0, 51 (skipped)
+08000025 // 31 J 0x94 (jump to 37)
+FC000000 // 32 NOP
+FC000000 // 33 NOP
+18000000 // 34 STLL: final halt target, PC = 0x88
+FC000000 // 35 NOP: STLL pipeline padding
+FC000000 // 36 NOP: STLL pipeline padding
+0C000029 // 37 JAL  0xA4 (R31 = 0x98)
+FC000000 // 38 NOP
+FC000000 // 39 NOP
+20130044 // 40 ADDI r19, r0, 68 (skipped)
+FC000000 // 41 NOP: allow JAL writeback
+03E0A820 // 42 ADD r21, r31, r0
+C0160009 // 43 LW r22, 9(r0)
+01E00008 // 44 JR r15 (jump to STLL at 34)
+FC000000 // 45 NOP: JR control hazard padding
+FC000000 // 46 NOP: JR control hazard padding
