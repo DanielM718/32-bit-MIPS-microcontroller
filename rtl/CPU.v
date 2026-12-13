@@ -67,19 +67,34 @@ reg [4:0] ID_EX_RW;
 
 /************ Execute Wires **********/
 wire [31:0] extended_imm;
+wire [31:0] alu_input_b;
 
 /************ Execute Register **********/
+reg EX_MEM_RegWrite;
 
+reg [31:0] EX_MEM_alu_result;
+
+reg EX_MEM_MemWrite;
+reg EX_MEM_MemRead;
+reg EX_MEM_MemtoReg;
+
+reg [4:0] EX_MEM_RW;
+reg [31:0] EX_MEM_bus_b;
 
 /************ Memory Access Wires **********/
 wire [31:0] data_out;
 wire [31:0] bus_w;
 
 /************ Memory Access Registers **********/
+reg [4:0] MEM_WB_rw;
 reg [31:0] MEM_WB_bus_w;
+reg MEM_WB_regWrite;
+
+/************ Instruction Fetch **********/
 
 
-/************ Fetch Instruction **********/
+
+/************ Instruction Fetch / Instruction Decode Registers **********/
 
 always @(posedge clk or negedge rst_n) begin
   if(!rst_n) begin
@@ -116,9 +131,9 @@ Register register (
   .rst_n(rst_n),
   .Ra(IF_ID_instruction[25:21]),
   .Rb(IF_ID_instruction[20:16]),
-  .Rw(),
-  .bus_w(),
-  .regWrite(),
+  .Rw(MEM_WB_rw),
+  .bus_w(MEM_WB_bus_w),
+  .regWrite(MEM_WB_regWrite),
 
   .bus_a(bus_a),
   .bus_b(bus_b)
@@ -127,6 +142,7 @@ Register register (
 // if regDst = 1, then write addresss comes from rd (r type instruction), if 0 then it comes from rt
 assign write_addr = RegDst ? IF_ID_instruction[15:11] : IF_ID_instruction[20:16];
 
+/************ Instruction Decode / Execute Registers **********/
 always @(posedge clk or negedge rst_n) begin
   if(!rst_n) begin
     ID_EX_PC <= 32'b0;
@@ -184,12 +200,15 @@ end
 
 
 /************ Execute **********/
+
+assign alu_input_b = ID_EX_ALUSrc ? extended_imm : ID_EX_bus_b;
+
 // ALU part
 ALU alu (
-.a(bus_a),
-.b(bus_b),
-.alu_ctrl(alu_ctrl),
-.shamt(shamt),
+.a(ID_EX_bus_a),
+.b(alu_input_b),
+.alu_ctrl(ID_EX_alu_ctrl),
+.shamt(ID_EX_shamt),
 .result(alu_result),
 .zout(z)
 );
@@ -198,29 +217,63 @@ assign extended_imm = ID_EX_ExtOp ?
     {16'b0, ID_EX_imm16} :
     {{16{ID_EX_imm16[15]}}, ID_EX_imm16};
 
+
+
+/************ Execute / Memory Access **********/
+always @(posedge clk or negedge rst_n) begin
+  if(!rst_n) begin
+    EX_MEM_RegWrite <= 1'b0;
+
+    EX_MEM_alu_result <= 32'b0;
+
+    EX_MEM_MemWrite <= 1'b0;
+    EX_MEM_MemRead <= 1'b0;
+    EX_MEM_MemtoReg <= 1'b0;
+
+    EX_MEM_RW <= 5'b0;
+    EX_MEM_bus_b <= 32'b0;
+  end
+  else begin    
+    EX_MEM_RegWrite <= ID_EX_RegWrite;
+
+    EX_MEM_alu_result <= alu_result;
+
+    EX_MEM_MemWrite <= ID_EX_MemWrite;
+    EX_MEM_MemRead <= ID_EX_MemRead;
+    EX_MEM_MemtoReg <= ID_EX_MemtoReg;
+
+    EX_MEM_RW <= ID_EX_RW;
+    EX_MEM_bus_b <= ID_EX_bus_b;
+  end
+end
+
 /************ Memory Access **********/
 
 DataMemory data_memory (
   .clk(clk),
-  .addr(),
-  .data_in(),
-  .mem_read(),
-  .mem_write(),
+  .addr(EX_MEM_alu_result),
+  .data_in(EX_MEM_bus_b),
+  .mem_read(EX_MEM_MemRead),
+  .mem_write(EX_MEM_MemWrite),
   .data_out(data_out)
 );
 
-assign bus_w = ID_EX_MemtoReg ? data_out : ;
+assign bus_w = EX_MEM_MemtoReg ? data_out : EX_MEM_alu_result;
 
 
-/************* Instantiate other submodules here ************/
+/************ Memory / Write Back Registers **********/
 
-
-/***********Specify pipeline registers for data path********/
-
-/***********Specify control signal registers**************/
-
-
-/**********Specify other glue logics *********************/
-
+always @(posedge clk or negedge rst_n) begin
+  if(!rst_n) begin
+    MEM_WB_rw <= 5'b0;
+    MEM_WB_bus_w <= 32'b0;
+    MEM_WB_regWrite <= 1'b0;
+  end
+  else begin
+    MEM_WB_rw <= EX_MEM_RW;
+    MEM_WB_bus_w <= bus_w;
+    MEM_WB_regWrite <= EX_MEM_RegWrite;
+  end
+end
 
 endmodule
