@@ -143,7 +143,7 @@ always @(posedge clk or negedge rst_n) begin
   end
   else begin
     IF_ID_PC <= PC;
-    IF_ID_instruction <= stall ? 32'hFC000000 : instruction;
+    IF_ID_instruction <= (stall | redirect) ? 32'hFC000000 : instruction;
   end
 end
 /************ Instruction Decode **********/
@@ -215,6 +215,20 @@ always @(posedge clk or negedge rst_n) begin
     ID_EX_imm26 <= 26'b0;
     
     ID_EX_RW <= 5'b0;
+  end
+  else if(redirect) begin
+    ID_EX_RegWrite <= 1'b0;
+    ID_EX_ExtOp <= 1'b0;
+    ID_EX_ALUSrc <= 1'b0;
+
+    ID_EX_MemWrite <= 1'b0;
+    ID_EX_MemRead <= 1'b0;
+    ID_EX_MemtoReg <= 1'b0;
+
+    ID_EX_Beq <= 1'b0;
+    ID_EX_Bne <= 1'b0;
+    ID_EX_J <= 1'b0;
+    ID_EX_Jr <= 1'b0;
   end
   else begin
     ID_EX_PC <= IF_ID_PC;
