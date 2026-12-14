@@ -18,9 +18,6 @@ wire [31:0] instruction; // instruction fetched from instruction memory
 wire stall; // stall signal from counter to control the PC update
 wire redirect; // redirect signal from counter to control the PC update
 
-
-
-
 /************ Instruction Fetch Registers **********/
 reg [31:0] IF_ID_PC;
 reg [31:0] IF_ID_instruction;

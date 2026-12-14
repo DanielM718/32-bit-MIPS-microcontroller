@@ -32,9 +32,6 @@ Desktop.ini
 # ignore project instructions
 instructions/
 
-# ignore do files
-*.do
-
 # ModelSim generated files
 work/
 decoder_work/
